@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<title>Mes Ventes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--p:#0f766e;--pl:#ccfbf1;--bg:#f3f4f6;--t:#111827;--m:#6b7280;--r:#dc2626}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t);padding-bottom:90px}
+header{background:var(--p);color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+header h1{font-size:20px}
+header small{opacity:.85}
+.wrap{padding:14px;max-width:640px;margin:auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px #0001}
+.card b{display:block;font-size:20px;color:var(--p);margin-top:4px}
+.card span{font-size:12px;color:var(--m)}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+.bar input{flex:1;padding:10px;border:1px solid #d1d5db;border-radius:10px;font-size:15px}
+.sale{display:flex;gap:12px;background:#fff;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+.sale img,.sale .noimg{width:78px;height:78px;border-radius:10px;object-fit:cover;background:#e5e7eb;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+.sale .info{flex:1;min-width:0}
+.sale h3{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sale p{font-size:13px;color:var(--m);margin-top:2px}
+.sale .tot{font-weight:700;color:var(--p);font-size:16px;margin-top:4px}
+.acts{display:flex;gap:6px;margin-top:6px}
+.acts button{border:0;background:var(--pl);color:var(--p);padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600}
+.acts .del{background:#fee2e2;color:var(--r)}
+.fab{position:fixed;right:18px;bottom:20px;background:var(--p);color:#fff;border:0;width:62px;height:62px;border-radius:50%;font-size:32px;box-shadow:0 4px 12px #0004;z-index:6}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:10}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px;max-width:640px;margin:auto}
+.sheet h2{margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
+.sheet input[type=text],.sheet input[type=number]{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.photo{border:2px dashed #9ca3af;border-radius:14px;height:170px;display:flex;align-items:center;justify-content:center;color:var(--m);text-align:center;overflow:hidden;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover}
+.pbtns{display:flex;gap:8px;margin-top:8px}
+.pbtns button,.btn{flex:1;padding:12px;border:0;border-radius:10px;font-size:15px;font-weight:600;background:var(--pl);color:var(--p)}
+.btn.main{background:var(--p);color:#fff;margin-top:14px;width:100%}
+.btn.ghost{background:#e5e7eb;color:#374151;margin-top:8px;width:100%}
+.total{font-size:22px;font-weight:700;color:var(--p);text-align:center;margin-top:12px}
+.empty{text-align:center;color:var(--m);padding:40px 10px}
+#lock{position:fixed;inset:0;background:var(--p);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:20px}
+#lock.off{display:none}
+#lock h2{margin-bottom:8px}
+#dots{display:flex;gap:12px;margin:18px 0}
+#dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+#dots i.f{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:72px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:26px}
+#lmsg{height:20px;margin-top:10px;font-size:14px}
+#view{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:20}
+#view.on{display:flex}#view img{max-width:96%;max-height:92%}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <h2 id="ltitle">Code PIN</h2>
+  <div id="lsub">Entrez votre code</div>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+  <div id="lmsg"></div>
+</div>
+
+<header>
+  <h1>🛍️ Mes Ventes</h1>
+  <small id="today"></small>
+</header>
+
+<div class="wrap">
+  <div class="cards">
+    <div class="card"><span>Ventes aujourd'hui</span><b id="sToday">0 FCFA</b></div>
+    <div class="card"><span>Total général</span><b id="sAll">0 FCFA</b></div>
+  </div>
+  <div class="bar">
+    <input id="search" type="text" placeholder="🔍 Rechercher un article...">
+    <input id="fDate" type="date" style="flex:0 0 140px;padding:10px;border:1px solid #d1d5db;border-radius:10px">
+  </div>
+  <div id="list"></div>
+</div>
+
+<button class="fab" id="add">+</button>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2 id="mtitle">Nouvelle vente</h2>
+    <div class="photo" id="photoBox">📷 Aucune photo</div>
+    <div class="pbtns">
+      <button id="bCam">📸 Prendre</button>
+      <button id="bGal">🖼️ Galerie</button>
+    </div>
+    <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fGal" accept="image/*" hidden>
+
+    <label>Nom de l'article</label>
+    <input type="text" id="name" placeholder="Ex : Robe, Sac, Glace vanille...">
+    <label>Vendu par</label>
+    <select id="unit" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;background:#fff">
+      <option value="unite">À l'unité</option>
+      <option value="douzaine">À la douzaine (12)</option>
+    </select>
+    <div class="row">
+      <div><label id="lq">Nombre d'unités</label><input type="number" id="qty" min="0" step="any" value="1" inputmode="decimal"></div>
+      <div><label id="lp">Prix par unité</label><input type="number" id="price" min="0" placeholder="FCFA" inputmode="numeric"></div>
+    </div>
+    <div id="pieces" style="font-size:13px;color:var(--m);text-align:center;margin-top:6px"></div>
+    <div class="total" id="tot">Total : 0 FCFA</div>
+    <button class="btn main" id="save">✅ Enregistrer la vente</button>
+    <button class="btn ghost" id="cancel">Annuler</button>
+  </div>
+</div>
+
+<div id="view"><img id="vimg"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>new Intl.NumberFormat('fr-FR').format(n)+' FCFA';
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+$('#today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+/* ---------- PIN ---------- */
+let pin='',stored=localStorage.getItem('mv_pin');
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return String(h)};
+function setupLock(){
+  if(!stored){$('#ltitle').textContent='Créer un code PIN';$('#lsub').textContent='Choisissez 4 chiffres';}
+  const pad=$('#pad');
+  [1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(k=>{
+    const b=document.createElement('button');b.textContent=k;
+    if(k==='')b.style.visibility='hidden';
+    b.onclick=()=>{
+      if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
+      document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('f',i<pin.length));
+      if(pin.length===4)setTimeout(check,150);
+    };pad.appendChild(b);
+  });
+}
+function check(){
+  if(!stored){localStorage.setItem('mv_pin',hash(pin));stored=hash(pin);unlock();}
+  else if(hash(pin)===stored)unlock();
+  else{$('#lmsg').textContent='Code incorrect';pin='';document.querySelectorAll('#dots i').forEach(d=>d.classList.remove('f'));}
+}
+function unlock(){$('#lock').classList.add('off');}
+setupLock();
+
+/* ---------- Base de données (IndexedDB) ---------- */
+let db;
+const open=indexedDB.open('mes_ventes',1);
+open.onupgradeneeded=e=>e.target.result.createObjectStore('sales',{keyPath:'id',autoIncrement:true});
+open.onsuccess=e=>{db=e.target.result;render();};
+const tx=(m)=>db.transaction('sales',m).objectStore('sales');
+const all=()=>new Promise(r=>{tx('readonly').getAll().onsuccess=e=>r(e.target.result)});
+const put=o=>new Promise(r=>{tx('readwrite').put(o).onsuccess=()=>r()});
+const del=id=>new Promise(r=>{tx('readwrite').delete(id).onsuccess=()=>r()});
+
+/* ---------- Unité / douzaine ---------- */
+const isDz=s=>s.unit==='douzaine';
+const qtyTxt=s=>isDz(s)
+  ?`${s.qty} douzaine${s.qty>1?'s':''} (${Math.round(s.qty*12)} pièces)`
+  :`${s.qty} unité${s.qty>1?'s':''}`;
+
+/* ---------- Affichage ---------- */
+async function render(){
+  const sales=(await all()).sort((a,b)=>b.date-a.date);
+  const q=$('#search').value.toLowerCase(),fd=$('#fDate').value;
+  const today=dayKey(Date.now());
+  $('#sAll').textContent=fmt(sales.reduce((s,x)=>s+x.qty*x.price,0));
+  $('#sToday').textContent=fmt(sales.filter(x=>dayKey(x.date)===today).reduce((s,x)=>s+x.qty*x.price,0));
+  const f=sales.filter(x=>x.name.toLowerCase().includes(q)&&(!fd||dayKey(x.date)===fd));
+  $('#list').innerHTML=f.length?'':'<div class="empty">Aucune vente.<br>Appuyez sur + pour en ajouter.</div>';
+  f.forEach(s=>{
+    const d=document.createElement('div');d.className='sale';
+    d.innerHTML=`${s.photo?`<img src="${s.photo}" data-v="1">`:'<div class="noimg">🛒</div>'}
+    <div class="info"><h3></h3>
+    <p>${qtyTxt(s)} × ${fmt(s.price)}</p>
+    <p>${new Date(s.date).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</p>
+    <div class="tot">${fmt(s.qty*s.price)}</div>
+    <div class="acts"><button data-a="share">📤 Envoyer</button><button data-a="edit">✏️</button><button class="del" data-a="del">🗑️</button></div></div>`;
+    d.querySelector('h3').textContent=s.name;
+    d.querySelector('[data-v]')?.addEventListener('click',()=>{$('#vimg').src=s.photo;$('#view').classList.add('on')});
+    d.querySelector('[data-a=share]').onclick=()=>share(s);
+    d.querySelector('[data-a=edit]').onclick=()=>openForm(s);
+    d.querySelector('[data-a=del]').onclick=async()=>{if(confirm('Supprimer cette vente ?')){await del(s.id);render();}};
+    $('#list').appendChild(d);
+  });
+}
+$('#search').oninput=render;$('#fDate').onchange=render;
+$('#view').onclick=()=>$('#view').classList.remove('on');
+
+/* ---------- Formulaire ---------- */
+let cur=null,photo='';
+function openForm(s){
+  cur=s||null;photo=s?.photo||'';
+  $('#mtitle').textContent=s?'Modifier la vente':'Nouvelle vente';
+  $('#name').value=s?.name||'';$('#qty').value=s?.qty||1;$('#price').value=s?s.price:'';
+  $('#unit').value=s?(s.unit||'unite'):(localStorage.getItem('mv_unit')||'unite');
+  showPhoto();calc();$('#modal').classList.add('on');
+}
+function showPhoto(){$('#photoBox').innerHTML=photo?`<img src="${photo}">`:'📷 Aucune photo';}
+function calc(){
+  const dz=$('#unit').value==='douzaine',q=+$('#qty').value||0;
+  $('#lq').textContent=dz?'Nombre de douzaines':"Nombre d'unités";
+  $('#lp').textContent=dz?'Prix par douzaine':'Prix par unité';
+  $('#pieces').textContent=dz&&q?`= ${Math.round(q*12)} pièces`:'';
+  $('#tot').textContent='Total : '+fmt(q*(+$('#price').value||0));
+}
+$('#unit').onchange=()=>{localStorage.setItem('mv_unit',$('#unit').value);calc();};
+$('#add').onclick=()=>openForm();
+$('#cancel').onclick=()=>$('#modal').classList.remove('on');
+$('#qty').oninput=$('#price').oninput=calc;
+$('#bCam').onclick=()=>$('#fCam').click();
+$('#bGal').onclick=()=>$('#fGal').click();
+[$('#fCam'),$('#fGal')].forEach(i=>i.onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{ // compression : max 900px, JPEG 70%
+    const m=900,k=Math.min(1,m/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    photo=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);showPhoto();
+  };img.src=u;i.value='';
+});
+$('#save').onclick=async()=>{
+  const name=$('#name').value.trim(),qty=+$('#qty').value,price=+$('#price').value;
+  if(!name)return alert("Entrez le nom de l'article");
+  if(!(qty>0))return alert('Entrez la quantité');
+  if(!(price>=0)||$('#price').value==='')return alert('Entrez le prix de vente');
+  const o={name,qty,price,photo,unit:$('#unit').value,date:cur?.date||Date.now()};
+  if(cur)o.id=cur.id;
+  await put(o);$('#modal').classList.remove('on');render();
+};
+
+/* ---------- Envoyer (WhatsApp / partage) ---------- */
+async function share(s){
+  const text=`🛍️ Vente\nArticle : ${s.name}\nQuantité : ${qtyTxt(s)}\nPrix par ${isDz(s)?'douzaine':'unité'} : ${fmt(s.price)}\nTotal : ${fmt(s.qty*s.price)}\nDate : ${new Date(s.date).toLocaleString('fr-FR')}`;
+  try{
+    if(s.photo&&navigator.canShare){
+      const blob=await (await fetch(s.photo)).blob();
+      const file=new File([blob],'vente.jpg',{type:'image/jpeg'});
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return;}
+    }
+    if(navigator.share){await navigator.share({text});return;}
+  }catch(e){if(e.name==='AbortError')return;}
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
